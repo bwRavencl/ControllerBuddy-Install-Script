@@ -843,7 +843,14 @@ else
         log 'Decompressing archive...'
         if [ "$os" = windows ]
         then
-            mkdir -p "$cb_parent_dir" && unzip -o -d "$cb_parent_dir" "$tmp_archive_file"
+            if [ -n "${SYSTEMROOT:-}" ]
+            then
+                windows_dir="$(cygpath -u "$SYSTEMROOT")"
+            else
+                windows_dir="/c/Windows"
+            fi
+            win_tar="$windows_dir/System32/tar.exe"
+            mkdir -p "$cb_parent_dir" && "$win_tar" -xf "$tmp_archive_file" -C "$cb_parent_dir"
         else
             mkdir -p "$cb_parent_dir" && tar xzf "$tmp_archive_file" -C "$cb_parent_dir"
         fi
