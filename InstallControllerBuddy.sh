@@ -338,19 +338,11 @@ get_vjoy_config_value() {
 
 check_vjoy_configured() {
     log 'Checking if vJoy is configured correctly...'
-    local -r vjoy_config=$("$vjoy_config_exe_path" -t 1)
-    local -r vjoy_config_device=$(get_vjoy_config_value "$vjoy_config" Device)
-    local -r vjoy_config_buttons=$(get_vjoy_config_value "$vjoy_config" Buttons)
-    local -r vjoy_config_descrete_povs=$(get_vjoy_config_value "$vjoy_config" 'Descrete POVs')
-    local -r vjoy_config_continuous_povs=$(get_vjoy_config_value "$vjoy_config" 'Continous POVs')
-    local -r vjoy_config_axes=$(get_vjoy_config_value "$vjoy_config" Axes)
-    local -r vjoy_config_ffb_effects=$(get_vjoy_config_value "$vjoy_config" 'FFB Effects')
-    if [ "$vjoy_config_device" = 1 ] &&
-        [ "$vjoy_config_buttons" = 128 ] &&
-        [ "$vjoy_config_descrete_povs" = 0 ] &&
-        [ "$vjoy_config_continuous_povs" = 0 ] &&
-        [ "$vjoy_config_axes" = 'X Y Z Rx Ry Rz Sl0 Sl1 - - - - - - - -' ] &&
-        [ "$vjoy_config_ffb_effects" = None ]
+    local -r expected_config='vJoyConfig 1 -f -a X Y Z Rx Ry Rz Sl0 Sl1 -b 128'
+    local vjoy_config
+    vjoy_config=$("$vjoy_config_exe_path" -t -c 1 | sed -n -E 's/[[:space:]]+/ /g; s/^ //; s/ $//; /^vJoyConfig/{p;q}')
+    readonly vjoy_config
+    if [ "$vjoy_config" = "$expected_config" ]
     then
         vjoy_configured=true
     fi
