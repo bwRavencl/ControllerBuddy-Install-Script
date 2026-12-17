@@ -52,7 +52,7 @@ check_retval() {
 
     if [ "$retval" -eq 0 ]
     then
-        log 'Done!'
+        log Done!
         echo
         return 0
     fi
@@ -70,12 +70,12 @@ check_retval() {
         read -rp 'Would you like to continue anyway? [y/N] ' response
         case $response in
             [Yy]*)
-                log 'Continuing...'
+                log Continuing...
                 echo
                 break
                 ;;
             [Nn]* | '')
-                log 'Aborted!'
+                log Aborted!
                 exit 1
                 ;;
             *)
@@ -262,7 +262,7 @@ remove_controller_buddy() {
             restart=true
         fi
     fi
-    log 'Done!'
+    log Done!
     echo
     log 'Removing ControllerBuddy...'
     find "$cb_dir" -mindepth 1 -not -name "$script_name" -not -path "$cb_bin_dir" -delete
@@ -512,7 +512,7 @@ case $OSTYPE in
     cygwin | msys)
         readonly os=windows
         readonly log_file="$TMP\\InstallControllerBuddy.log"
-        readonly vjoy_desired_version='2.2.2.0'
+        readonly vjoy_desired_version=2.2.2.0
         readonly cb_parent_dir="$LOCALAPPDATA\\Programs"
         readonly cb_dir="$cb_parent_dir\\ControllerBuddy"
         readonly cb_bin_dir="$cb_dir"
@@ -735,7 +735,7 @@ then
         check_vjoy_configured
         if [ "$vjoy_configured" = true ]
         then
-            log 'Done!'
+            log Done!
         else
             log 'Error: Failed to configure vJoy device'
             confirm_exit 1
@@ -846,7 +846,7 @@ else
             then
                 windows_dir="$(cygpath -u "$SYSTEMROOT")"
             else
-                windows_dir="/c/Windows"
+                windows_dir=/c/Windows
             fi
             win_tar="$windows_dir/System32/tar.exe"
             mkdir -p "$cb_parent_dir" && "$win_tar" -xf "$tmp_archive_file" -C "$cb_parent_dir"
@@ -1031,7 +1031,7 @@ then
         echo
         powershell -NoProfile -ExecutionPolicy Bypass -File \"\$1\"\
         " shell {} \; | tee -a "$log_file"
-        log 'Done!'
+        log Done!
     fi
     echo
 
