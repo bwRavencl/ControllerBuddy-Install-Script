@@ -730,6 +730,8 @@ then
     fi
 
     log "Found vJoy $vjoy_current_version in '$vjoy_dir'"
+    echo
+
     check_vjoy_configured
     if [ "$vjoy_configured" = true ]
     then
