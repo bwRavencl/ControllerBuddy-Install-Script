@@ -737,16 +737,19 @@ then
     then
         log Yes
     else
-        log 'No - starting elevated vJoyConfig process...'
+        log 'No - running elevated vJoyConfig...'
         powershell -NoProfile -Command "Start-Process '$vjoy_config_exe_path' '1 -f -a x y z rx ry rz sl0 sl1 -b 128 -p 0 -s 0 -e' -Verb Runas -Wait"
-        check_retval 'Error: Failed to start elevated vJoyConfig process'
+        check_retval 'Error: Failed to run vJoyConfig or elevation was denied'
         check_vjoy_configured
-        if [ "$vjoy_configured" != true ]
+        if [ "$vjoy_configured" = true ]
         then
+            log 'Done!'
+        else
             log 'Error: Failed to configure vJoy device'
             confirm_exit 1
         fi
     fi
+    echo
 else
     log 'Checking if Git is installed...'
     if command -v git >/dev/null 2>&1
