@@ -338,14 +338,30 @@ get_vjoy_config_value() {
 
 check_vjoy_configured() {
     log 'Checking if vJoy is configured correctly...'
-    local -r expected_config='vJoyConfig 1 -f -a X Y Z Rx Ry Rz Sl0 Sl1 -b 128'
+    vjoy_configured=false
+    local raw_output
+    raw_output=$("$vjoy_config_exe_path" -t -c 1)
+    check_retval 'Error: Failed to run vJoyConfig'
     local vjoy_config
-    vjoy_config=$("$vjoy_config_exe_path" -t -c 1 | sed -n -E 's/[[:space:]]+/ /g; s/^ //; s/ $//; /^vJoyConfig/{p;q}')
-    readonly vjoy_config
-    if [ "$vjoy_config" = "$expected_config" ]
+    vjoy_config=$(sed -n -E 's/[[:space:]]+/ /g; s/^ //; s/ $//; /^vJoyConfig/{p;q}' <<< "$raw_output")
+    if [ -n "$vjoy_config" ]
+    then
+        if [ "$vjoy_config" = 'vJoyConfig 1 -f -a X Y Z Rx Ry Rz Sl0 Sl1 -b 128' ]
+        then
+            vjoy_configured=true
+        fi
+        return
+    fi
+    if [[ "$raw_output" =~ [^[:space:]] ]]
+    then
+        return
+    fi
+    log 'Warning: vJoyConfig returned no output - checking the registry instead'
+    if [ "$(REG QUERY 'HKLM\SYSTEM\CurrentControlSet\services\vjoy\Parameters\Device01' //V HidReportDescriptor 2>/dev/null | sed -n -E 's/^[[:space:]]*HidReportDescriptor[[:space:]]+REG_BINARY[[:space:]]+([0-9A-Fa-f]+)[[:space:]]*$/\1/p' | tr 'a-f' 'A-F')" = 050115000904A101050185010901150026FF7F75209501A100093081020931810209328102093381020934810209358102093681020937810281018101810181018101810181018101C07520950481010509150025015500650019012980750195808102C0 ]
     then
         vjoy_configured=true
     fi
+    echo
 }
 
 add_environment_variable() {
@@ -725,12 +741,10 @@ then
     echo
 
     check_vjoy_configured
-    if [ "$vjoy_configured" = true ]
+    if [ "$vjoy_configured" != true ]
     then
-        log Yes
-    else
-        log 'No - running elevated vJoyConfig...'
-        powershell -NoProfile -Command "Start-Process '$vjoy_config_exe_path' '1 -f -a x y z rx ry rz sl0 sl1 -b 128 -p 0 -s 0 -e' -Verb Runas -Wait"
+        log 'Configuring vJoy device...'
+        powershell -NoProfile -Command "\$p = Start-Process '$vjoy_config_exe_path' '1 -f -a x y z rx ry rz sl0 sl1 -b 128 -p 0 -s 0 -e' -Verb Runas -Wait -PassThru; exit \$p.ExitCode"
         check_retval 'Error: Failed to run vJoyConfig or elevation was denied'
         check_vjoy_configured
         if [ "$vjoy_configured" = true ]
@@ -741,7 +755,6 @@ then
             confirm_exit 1
         fi
     fi
-    echo
 else
     log 'Checking if Git is installed...'
     if command -v git >/dev/null 2>&1
