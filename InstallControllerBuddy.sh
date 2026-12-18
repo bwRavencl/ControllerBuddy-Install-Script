@@ -157,10 +157,11 @@ verify_signature() {
     fi
 
     log 'Verifying signature...'
-    local tmp_signature_file &&
+    local tmp_signature_file
+    local keyring_asc_content
+    local tmp_keyring_file
     tmp_signature_file=$(mktemp -p "$tmp_dir" -q) &&
     curl -o "$tmp_signature_file" -fL "$signature_url" &&
-    local keyring_asc_content &&
     keyring_asc_content=$(cat << 'EOF'
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 
@@ -215,7 +216,6 @@ v/g=
 -----END PGP PUBLIC KEY BLOCK-----
 EOF
     ) &&
-    local tmp_keyring_file &&
     tmp_keyring_file=$(mktemp -p "$tmp_dir" -q) &&
     echo "$keyring_asc_content" | gpg --dearmor > "$tmp_keyring_file" 2>/dev/null &&
     gpgv --keyring "$tmp_keyring_file" "$tmp_signature_file" "$file" >/dev/null 2>&1
